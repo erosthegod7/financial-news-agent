@@ -17,15 +17,11 @@ filter:
   buy_opportunities_only: true # Only alert on actionable buy opportunities (suppress avoid/short/hedge-only alerts)
 
 llm:
-  model: "gemini/gemini-3.8-flash"
-  fallback_model: "gemini/gemini-flash-lite-latest" # Primary fallback model on rate limit or failure
+  # Claude via LiteLLM (needs ANTHROPIC_API_KEY). No Gemini or OpenAI models are used.
+  model: "${LLM_MODEL:-anthropic/claude-haiku-5-5}"
+  fallback_model: "${LLM_FALLBACK_MODEL:-anthropic/claude-sonnet-5-5}" # Used on rate limit or failure
   fallback_models:
-    - "gemini/gemini-flash-lite-latest"
-    - "gemini/gemini-3.5-flash-lite"
-    - "gemini/gemini-3.6-flash"
-    - "gemini/gemini-3.1-flash-lite"
-    - "gemini/gemini-3.7-flash"
-    - "gpt-4o-mini"
+    - "${LLM_FALLBACK_MODEL:-anthropic/claude-sonnet-5-5}"
   timeout: 30.0 # Per-request timeout in seconds (prevents premature timeouts on complex institutional analysis)
   enable_cache: true # Enable LiteLLM response caching
   max_content_length: 3500 # Max characters of article body passed to LLM (prevents prompt token bloat)

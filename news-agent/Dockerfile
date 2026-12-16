@@ -46,8 +46,8 @@ ENV PYTHONUNBUFFERED=1 \
 COPY --chown=appuser:appuser config/ /app/config/
 COPY --chown=appuser:appuser src/ /app/src/
 
-# Declare persistent volume mount for SQLite database
-VOLUME ["/app/data"]
+# Persistent storage for the SQLite database is attached by the host (Railway volume at /app/data);
+# the Docker VOLUME instruction is not used because Railway rejects it.
 
 # Switch to non-root user
 USER appuser

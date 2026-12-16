@@ -1,4 +1,5 @@
 import logging
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -42,6 +43,7 @@ from src.analysis.citation import CitationGroundingEngine, CitationConfig
 from src.analysis.lifecycle import TickerQuotaTracker, TickerQuotaConfig, SignalLifecycleEngine
 from src.notification.base import BaseNotifier
 from src.notification.telegram import TelegramNotifier
+from src.notification.discord import DiscordNotifier
 from src.notification.console import ConsoleNotifier
 
 
@@ -291,6 +293,10 @@ class Pipeline:
         # Notification subsystem
         if notifier is not None:
             self.notifier = notifier
+        elif os.environ.get("DISCORD_WEBHOOK_URL", "").strip():
+            # Discord webhook delivery takes priority when DISCORD_WEBHOOK_URL is set
+            logger.info("Discord webhook configured - alerts will be posted to Discord.")
+            self.notifier = DiscordNotifier(webhook_url=os.environ["DISCORD_WEBHOOK_URL"])
         elif settings is not None:
             if not getattr(settings.telegram, "is_configured", False):
                 logger.info("[LOCAL MODE] Telegram not configured - using ConsoleNotifier (alerts will print to terminal).")
